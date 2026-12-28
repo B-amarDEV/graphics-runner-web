@@ -7,19 +7,17 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: "Segoe UI", system-ui, sans-serif;
-      background: #1e1e1e;
-      color: #d4d4d4;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #0d1117;
+      color: #e6edf3;
       height: 100vh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
-
-    /* Top Bar */
-    .topbar {
-      background: #252526;
-      border-bottom: 1px solid #3c3c3c;
+    header {
+      background: #161b22;
+      border-bottom: 1px solid #30363d;
       padding: 10px 16px;
       display: flex;
       align-items: center;
@@ -28,285 +26,283 @@
       flex-wrap: wrap;
     }
     .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
       font-weight: 700;
-      font-size: 15px;
-      color: #4fc1ff;
-      letter-spacing: 0.3px;
+      font-size: 16px;
+      color: #58a6ff;
     }
-    .controls {
+    .version-badge {
+      font-size: 11px;
+      font-weight: 600;
+      background: #1f6feb33;
+      color: #79c0ff;
+      border: 1px solid #1f6feb66;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .toolbar {
       display: flex;
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
     }
     select, button {
-      background: #3c3c3c;
-      color: #ffffff;
-      border: 1px solid #555;
-      border-radius: 4px;
+      background: #21262d;
+      color: #e6edf3;
+      border: 1px solid #30363d;
+      border-radius: 6px;
       padding: 6px 12px;
       font-size: 13px;
       cursor: pointer;
     }
-    select:hover, button:hover { background: #4a4a4a; }
-    .btn-run { background: #238636; border-color: #2ea043; font-weight: 600; }
-    .btn-run:hover { background: #2ea043; }
-    .btn-stop { background: #b62324; border-color: #d03537; }
-    .btn-stop:hover { background: #d03537; }
+    select:hover, button:hover { background: #30363d; }
+    button.run-btn { background: #238636; border-color: #2ea043; font-weight: 600; }
+    button.run-btn:hover { background: #2ea043; }
+    button.stop-btn { background: #da3633; border-color: #f85149; }
+    button.stop-btn:hover { background: #f85149; }
 
-    /* Main Split Layout */
-    .workspace {
+    main {
       flex: 1;
       display: grid;
       grid-template-columns: 1fr 1fr;
       min-height: 0;
     }
-
-    /* Left Editor Panel */
-    .editor-panel {
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+    }
+    .pane {
       display: flex;
       flex-direction: column;
-      border-right: 1px solid #3c3c3c;
       min-height: 0;
+      border-right: 1px solid #30363d;
     }
-    .panel-header {
-      background: #2d2d2d;
-      padding: 6px 12px;
+    .pane-header {
+      background: #161b22;
+      border-bottom: 1px solid #30363d;
+      padding: 6px 14px;
       font-size: 12px;
-      color: #bbbbbb;
-      border-bottom: 1px solid #3c3c3c;
+      color: #8b949e;
       display: flex;
       justify-content: space-between;
+      align-items: center;
     }
-    .editor-wrap {
+    textarea#editor {
       flex: 1;
-      display: flex;
-      background: #1e1e1e;
-      overflow: hidden;
-      min-height: 0;
-    }
-    .line-numbers {
-      width: 44px;
-      padding: 12px 6px;
-      text-align: right;
-      font-family: Consolas, "Courier New", monospace;
-      font-size: 14px;
-      line-height: 1.5;
-      color: #858585;
-      background: #1e1e1e;
-      border-right: 1px solid #333;
-      user-select: none;
-      overflow: hidden;
-      white-space: pre;
-    }
-    textarea#codeEditor {
-      flex: 1;
-      padding: 12px;
-      background: #1e1e1e;
-      color: #d4d4d4;
+      width: 100%;
+      background: #0d1117;
+      color: #e6edf3;
       border: none;
       outline: none;
-      resize: none;
-      font-family: Consolas, "Courier New", monospace;
-      font-size: 14px;
+      padding: 14px;
+      font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+      font-size: 13px;
       line-height: 1.5;
+      resize: none;
       tab-size: 4;
-      white-space: pre;
-      overflow: auto;
     }
-
-    /* Right Output Panel */
-    .output-panel {
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-      background: #181818;
-    }
-    .canvas-stage {
+    .output-area {
       flex: 1;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 16px;
+      background: #0b0f14;
       overflow: auto;
     }
     .bgi-window {
-      border: 2px solid #4a4a4a;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.6);
-      background: #000000;
+      border: 1px solid #484f58;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #000;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+      max-width: 100%;
     }
     .bgi-titlebar {
-      background: #333333;
-      color: #e0e0e0;
+      background: #1f242c;
+      color: #c9d1d9;
       font-size: 12px;
-      padding: 4px 10px;
+      padding: 5px 10px;
       display: flex;
       justify-content: space-between;
+      border-bottom: 1px solid #30363d;
     }
     canvas#bgiCanvas {
       display: block;
-      background: #000000;
+      background: #000;
       max-width: 100%;
       height: auto;
     }
-
-    /* Console */
-    .console-box {
+    .console-log {
       height: 120px;
-      background: #141414;
-      border-top: 1px solid #3c3c3c;
-      padding: 8px 12px;
+      background: #0d1117;
+      border-top: 1px solid #30363d;
+      padding: 10px 14px;
       font-family: Consolas, monospace;
-      font-size: 12.5px;
+      font-size: 12px;
       overflow-y: auto;
       white-space: pre-wrap;
+      line-height: 1.45;
     }
-    .log-ok { color: #4ec9b0; }
-    .log-err { color: #f48771; }
-    .log-info { color: #9cdcfe; }
-
-    @media (max-width: 900px) {
-      .workspace { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
-      .editor-panel { border-right: none; border-bottom: 1px solid #3c3c3c; }
-    }
+    .log-info { color: #58a6ff; }
+    .log-ok { color: #3fb950; }
+    .log-warn { color: #d29922; }
+    .log-err { color: #f85149; }
   </style>
 </head>
 <body>
-  <div class="topbar">
-    <div class="brand">C/C++ Graphics Runner Web</div>
-    <div class="controls">
-      <select id="exampleSelect">
-        <option value="circle">Example: Basic Circle</option>
-        <option value="shapes">Example: Colorful Shapes</option>
-        <option value="car">Example: Moving Car</option>
-        <option value="rainbow">Example: Rainbow Circles</option>
-      </select>
-      <button class="btn-run" id="runBtn">▶ Run</button>
-      <button class="btn-stop" id="stopBtn">■ Stop</button>
-      <button id="clearBtn">Clear</button>
-      <button id="downloadPngBtn">Save PNG</button>
-      <button id="downloadCodeBtn">Download .c</button>
+  <header>
+    <div class="brand">
+      <span>C/C++ Graphics Runner Web</span>
+      <span class="version-badge">v2.1.0</span>
     </div>
-  </div>
+    <div class="toolbar">
+      <select id="examples" aria-label="Choose example">
+        <option value="circle">Example: Basic Circle</option>
+        <option value="dda">Example: DDA Line</option>
+        <option value="house">Example: Scenery &amp; House</option>
+        <option value="concentric">Example: Concentric Circles</option>
+      </select>
+      <button class="run-btn" id="runBtn">▶ Run</button>
+      <button class="stop-btn" id="stopBtn">■ Stop</button>
+      <button id="clearBtn">Clear</button>
+      <button id="saveBtn">Save PNG</button>
+      <button id="downloadBtn">Download .c</button>
+    </div>
+  </header>
 
-  <div class="workspace">
-    <div class="editor-panel">
-      <div class="panel-header">
+  <main>
+    <section class="pane">
+      <div class="pane-header">
         <span>main.c (graphics.h)</span>
         <span>Browser BGI Emulator</span>
       </div>
-      <div class="editor-wrap">
-        <div class="line-numbers" id="lineNumbers">1</div>
-        <textarea id="codeEditor" spellcheck="false"></textarea>
-      </div>
-    </div>
+      <textarea id="editor" spellcheck="false"></textarea>
+    </section>
 
-    <div class="output-panel">
-      <div class="panel-header">
+    <section class="pane" style="border-right: none;">
+      <div class="pane-header">
         <span>Output Window</span>
         <span>640 × 480</span>
       </div>
-      <div class="canvas-stage">
+      <div class="output-area">
         <div class="bgi-window">
           <div class="bgi-titlebar">
             <span>Windows BGI</span>
-            <span id="statusText">Idle</span>
+            <span id="winStatus">Ready</span>
           </div>
           <canvas id="bgiCanvas" width="640" height="480"></canvas>
         </div>
       </div>
-      <div class="console-box" id="consoleBox">Ready. Click "Run" to execute graphics.h code.</div>
-    </div>
-  </div>
+      <div class="console-log" id="consoleLog"></div>
+    </section>
+  </main>
 
   <script>
     const EXAMPLES = {
       circle: `#include <graphics.h>
-#include <conio.h>
 
 int main() {
     int gd = DETECT, gm;
-    initgraph(&gd, &gm, (char*)"");
-    circle(250, 250, 100);
-    outtextxy(195, 245, (char*)"Works in Browser!");
-    getch();
-    closegraph();
-    return 0;
-}`,
-      shapes: `#include <graphics.h>
-#include <conio.h>
+    initgraph(&gd, &gm, "");
 
-int main() {
-    int gd = DETECT, gm;
-    initgraph(&gd, &gm, (char*)"");
+    setbkcolor(BLACK);
+    cleardevice();
 
     setcolor(YELLOW);
-    setfillstyle(SOLID_FILL, BLUE);
-    circle(150, 150, 70);
-    floodfill(150, 150, YELLOW);
-
-    setcolor(GREEN);
-    setfillstyle(HATCH_FILL, RED);
-    rectangle(280, 80, 480, 220);
-    floodfill(300, 100, GREEN);
+    setfillstyle(SOLID_FILL, YELLOW);
+    fillellipse(540, 80, 32, 32);
 
     setcolor(CYAN);
-    ellipse(310, 340, 0, 360, 120, 60);
-    outtextxy(240, 332, (char*)"WinBGIm Shapes");
+    circle(320, 240, 100);
+
+    setcolor(LIGHTGREEN);
+    outtextxy(190, 15, (char*)"v2.1.0 Graphics Runner Web");
 
     getch();
     closegraph();
     return 0;
 }`,
-      car: `#include <graphics.h>
-#include <conio.h>
+      dda: `#include <graphics.h>
+#include <math.h>
 
 int main() {
     int gd = DETECT, gm;
-    initgraph(&gd, &gm, (char*)"");
+    initgraph(&gd, &gm, "");
 
-    for (int i = 0; i <= 400; i += 5) {
-        cleardevice();
-
-        // Road
-        setcolor(WHITE);
-        line(0, 300, 640, 300);
-
-        // Car body
-        setcolor(RED);
-        rectangle(50 + i, 240, 180 + i, 275);
-        rectangle(80 + i, 210, 150 + i, 240);
-
-        // Wheels
-        setcolor(YELLOW);
-        circle(80 + i, 280, 18);
-        circle(150 + i, 280, 18);
-
-        delay(30);
-    }
-
-    getch();
-    closegraph();
-    return 0;
-}`,
-      rainbow: `#include <graphics.h>
-#include <conio.h>
-
-int main() {
-    int gd = DETECT, gm;
-    initgraph(&gd, &gm, (char*)"");
-
-    int x = getmaxx() / 2;
-    int y = getmaxy() / 2;
-
-    for (int r = 20; r <= 200; r += 10) {
-        setcolor((r / 10) % 15 + 1);
-        circle(x, y, r);
-        delay(50);
-    }
+    setbkcolor(BLACK);
+    cleardevice();
 
     setcolor(WHITE);
-    outtextxy(x - 65, y - 5, (char*)"Concentric Circles");
+    outtextxy(20, 20, (char*)"DDA Line Drawing (100,100) to (500,350)");
+
+    setcolor(GREEN);
+    line(100, 100, 500, 350);
+
+    setcolor(RED);
+    circle(100, 100, 4);
+    circle(500, 350, 4);
+
+    getch();
+    closegraph();
+    return 0;
+}`,
+      house: `#include <graphics.h>
+
+int main() {
+    int gd = DETECT, gm;
+    initgraph(&gd, &gm, "");
+
+    setbkcolor(BLUE);
+    cleardevice();
+
+    setcolor(YELLOW);
+    setfillstyle(SOLID_FILL, YELLOW);
+    fillellipse(540, 70, 30, 30);
+
+    setcolor(WHITE);
+    setfillstyle(SOLID_FILL, LIGHTGRAY);
+    bar(200, 240, 440, 400);
+    rectangle(200, 240, 440, 400);
+
+    setcolor(RED);
+    line(180, 240, 320, 140);
+    line(320, 140, 460, 240);
+    line(180, 240, 460, 240);
+
+    setcolor(BROWN);
+    setfillstyle(SOLID_FILL, BROWN);
+    bar(290, 310, 350, 400);
+
+    setcolor(GREEN);
+    setfillstyle(SOLID_FILL, GREEN);
+    bar(0, 400, 640, 480);
+
+    setcolor(WHITE);
+    outtextxy(180, 20, (char*)"Simple Scenery in graphics.h");
+
+    getch();
+    closegraph();
+    return 0;
+}`,
+      concentric: `#include <graphics.h>
+
+int main() {
+    int gd = DETECT, gm;
+    initgraph(&gd, &gm, "");
+
+    setbkcolor(BLACK);
+    cleardevice();
+
+    setcolor(LIGHTCYAN);
+    for (int r = 20; r <= 180; r += 20) {
+        circle(320, 240, r);
+    }
+
+    setcolor(YELLOW);
+    outtextxy(210, 20, (char*)"Concentric Circles Demo");
 
     getch();
     closegraph();
@@ -314,315 +310,338 @@ int main() {
 }`
     };
 
-    const BGI_COLORS = [
-      "#000000", "#0000AA", "#00AA00", "#00AAAA",
-      "#AA0000", "#AA00AA", "#AA5500", "#AAAAAA",
-      "#555555", "#5555FF", "#55FF55", "#55FFFF",
-      "#FF5555", "#FF55FF", "#FFFF55", "#FFFFFF"
-    ];
-
-    const COLOR_MAP = {
-      BLACK: 0, BLUE: 1, GREEN: 2, CYAN: 3,
-      RED: 4, MAGENTA: 5, BROWN: 6, LIGHTGRAY: 7,
-      DARKGRAY: 8, LIGHTBLUE: 9, LIGHTGREEN: 10, LIGHTCYAN: 11,
-      LIGHTRED: 12, LIGHTMAGENTA: 13, YELLOW: 14, WHITE: 15
+    const BGI_COLORS = {
+      BLACK: '#000000', 0: '#000000',
+      BLUE: '#0000AA', 1: '#0000AA',
+      GREEN: '#00AA00', 2: '#00AA00',
+      CYAN: '#00AAAA', 3: '#00AAAA',
+      RED: '#AA0000', 4: '#AA0000',
+      MAGENTA: '#AA00AA', 5: '#AA00AA',
+      BROWN: '#AA5500', 6: '#AA5500',
+      LIGHTGRAY: '#AAAAAA', 7: '#AAAAAA',
+      DARKGRAY: '#555555', 8: '#555555',
+      LIGHTBLUE: '#5555FF', 9: '#5555FF',
+      LIGHTGREEN: '#55FF55', 10: '#55FF55',
+      LIGHTCYAN: '#55FFFF', 11: '#55FFFF',
+      LIGHTRED: '#FF5555', 12: '#FF5555',
+      LIGHTMAGENTA: '#FF55FF', 13: '#FF55FF',
+      YELLOW: '#FFFF55', 14: '#FFFF55',
+      WHITE: '#FFFFFF', 15: '#FFFFFF'
     };
 
-    const editor = document.getElementById("codeEditor");
-    const lineNumbers = document.getElementById("lineNumbers");
-    const exampleSelect = document.getElementById("exampleSelect");
-    const canvas = document.getElementById("bgiCanvas");
-    const ctx = canvas.getContext("2d");
-    const consoleBox = document.getElementById("consoleBox");
-    const statusText = document.getElementById("statusText");
+    const editor = document.getElementById('editor');
+    const canvas = document.getElementById('bgiCanvas');
+    const ctx = canvas.getContext('2d');
+    const winStatus = document.getElementById('winStatus');
+    const consoleLog = document.getElementById('consoleLog');
+    const examplesSelect = document.getElementById('examples');
 
-    let runToken = 0;
+    let isRunning = false;
 
-    function updateLineNumbers() {
-      const count = editor.value.split("\n").length;
-      let text = "";
-      for (let i = 1; i <= count; i++) text += i + "\n";
-      lineNumbers.textContent = text;
-    }
-
-    editor.addEventListener("input", updateLineNumbers);
-    editor.addEventListener("scroll", () => {
-      lineNumbers.scrollTop = editor.scrollTop;
-    });
-
-    exampleSelect.addEventListener("change", () => {
-      editor.value = EXAMPLES[exampleSelect.value];
-      updateLineNumbers();
-    });
-
-    function log(msg, type = "info") {
-      const span = document.createElement("div");
-      span.className = "log-" + type;
+    function log(msg, cls = 'log-info') {
+      const span = document.createElement('div');
+      span.className = cls;
       span.textContent = msg;
-      consoleBox.appendChild(span);
-      consoleBox.scrollTop = consoleBox.scrollHeight;
+      consoleLog.appendChild(span);
+      consoleLog.scrollTop = consoleLog.scrollHeight;
     }
 
-    function clearConsole() {
-      consoleBox.innerHTML = "";
-    }
-
-    function clearCanvas() {
-      ctx.fillStyle = "#000000";
+    function clearCanvas(bg = '#000000') {
+      ctx.fillStyle = bg;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
 
-    function resolveColor(val) {
-      if (typeof val === "number") {
-        const idx = ((Math.floor(val) % 16) + 16) % 16;
-        return BGI_COLORS[idx];
+    function resolveColor(token, fallback = '#FFFFFF') {
+      if (token == null) return fallback;
+      const clean = String(token).trim().replace(/^\(\s*int\s*\)\s*/i, '');
+      if (BGI_COLORS[clean]) return BGI_COLORS[clean];
+      if (!isNaN(Number(clean)) && BGI_COLORS[Number(clean)]) {
+        return BGI_COLORS[Number(clean)];
       }
-      if (typeof val === "string" && COLOR_MAP[val.toUpperCase()] !== undefined) {
-        return BGI_COLORS[COLOR_MAP[val.toUpperCase()]];
-      }
-      return "#FFFFFF";
+      return fallback;
     }
 
-    function sleep(ms) {
-      return new Promise(res => setTimeout(res, ms));
-    }
-
-    function evalExpr(expr, vars) {
-      let cleaned = expr.trim()
-        .replace(/\(char\s*\*\s*\)/g, "")
-        .replace(/getmaxx\s*\(\s*\)/g, String(canvas.width - 1))
-        .replace(/getmaxy\s*\(\s*\)/g, String(canvas.height - 1));
-
-      Object.keys(COLOR_MAP).forEach(name => {
-        cleaned = cleaned.replace(new RegExp("\\b" + name + "\\b", "g"), COLOR_MAP[name]);
-      });
-
-      const keys = Object.keys(vars);
-      const vals = keys.map(k => vars[k]);
-      try {
-        return new Function(...keys, `"use strict"; return (${cleaned});`)(...vals);
-      } catch {
-        return expr.replace(/^["']|["']$/g, "");
-      }
+    // Strips optional (char*) or (const char*) cast and surrounding quotes
+    function cleanBgiString(raw) {
+      return String(raw || '')
+        .trim()
+        .replace(/^\(\s*(?:const\s+)?char\s*\*\s*\)\s*/i, '')
+        .replace(/^["']|["']$/g, '');
     }
 
     function splitArgs(argStr) {
       const args = [];
-      let cur = "", inStr = false, depth = 0;
+      let current = '';
+      let inQuote = false;
+      let quoteChar = '';
+      let depth = 0;
+
       for (let i = 0; i < argStr.length; i++) {
         const ch = argStr[i];
-        if (ch === '"' && argStr[i - 1] !== "\\") inStr = !inStr;
-        if (!inStr) {
-          if (ch === "(") depth++;
-          if (ch === ")") depth--;
-          if (ch === "," && depth === 0) {
-            args.push(cur.trim());
-            cur = "";
-            continue;
-          }
+        if ((ch === '"' || ch === "'") && argStr[i - 1] !== '\\') {
+          if (!inQuote) { inQuote = true; quoteChar = ch; }
+          else if (ch === quoteChar) { inQuote = false; }
+          current += ch;
+        } else if (!inQuote && ch === '(') {
+          depth++;
+          current += ch;
+        } else if (!inQuote && ch === ')') {
+          depth--;
+          current += ch;
+        } else if (!inQuote && depth === 0 && ch === ',') {
+          args.push(current.trim());
+          current = '';
+        } else {
+          current += ch;
         }
-        cur += ch;
       }
-      if (cur.trim()) args.push(cur.trim());
+      if (current.trim()) args.push(current.trim());
       return args;
     }
 
-    async function runBlock(lines, vars, state, token) {
-      for (let i = 0; i < lines.length; i++) {
-        if (token !== runToken) return;
-        let line = lines[i].replace(/\/\/.*$/, "").trim();
-        if (!line || line.startsWith("#") || line.startsWith("int main") || line === "{" || line === "}" || line.startsWith("return")) {
-          continue;
-        }
-
-        // for loop support: for (int i = 0; i <= 400; i += 5) { ... }
-        if (line.startsWith("for")) {
-          const match = line.match(/^for\s*\(([^;]+);([^;]+);([^)]+)\)\s*\{?/);
-          if (match) {
-            const init = match[1].replace(/^(int|float|double)\s+/, "").trim();
-            const cond = match[2].trim();
-            const step = match[3].trim();
-
-            const body = [];
-            let depth = line.includes("{") ? 1 : 0;
-            if (depth === 0 && lines[i + 1] && lines[i + 1].trim().startsWith("{")) {
-              i++;
-              depth = 1;
-            }
-            while (i + 1 < lines.length && depth > 0) {
-              i++;
-              const l = lines[i];
-              if (l.includes("{")) depth++;
-              if (l.includes("}")) depth--;
-              if (depth > 0) body.push(l);
-            }
-
-            const [initVar, initExpr] = init.split("=").map(s => s.trim());
-            vars[initVar] = Number(evalExpr(initExpr, vars));
-
-            let guard = 0;
-            while (token === runToken && guard < 2000) {
-              guard++;
-              if (!evalExpr(cond, vars)) break;
-              await runBlock(body, vars, state, token);
-              if (step.includes("+=")) {
-                const [v, val] = step.split("+=").map(s => s.trim());
-                vars[v] += Number(evalExpr(val, vars));
-              } else if (step.includes("-=")) {
-                const [v, val] = step.split("-=").map(s => s.trim());
-                vars[v] -= Number(evalExpr(val, vars));
-              } else if (step.includes("++")) {
-                vars[step.replace("++", "").trim()]++;
-              } else if (step.includes("--")) {
-                vars[step.replace("--", "").trim()]--;
-              }
-            }
-            continue;
-          }
-        }
-
-        // Variable declaration: int x = getmaxx() / 2;
-        if (/^(int|float|double)\s+/.test(line) && !line.includes("gd")) {
-          const decl = line.replace(/^(int|float|double)\s+/, "").replace(/;$/, "");
-          if (decl.includes("=")) {
-            const [name, expr] = decl.split("=").map(s => s.trim());
-            vars[name] = Number(evalExpr(expr, vars));
-          }
-          continue;
-        }
-
-        // Function call
-        const call = line.match(/^([a-zA-Z_]\w*)\s*\((.*)\)\s*;?$/);
-        if (!call) continue;
-        const fn = call[1];
-        const rawArgs = splitArgs(call[2]);
-        const args = rawArgs.map(a => evalExpr(a, vars));
-
-        switch (fn) {
-          case "initgraph":
-          case "cleardevice":
-            clearCanvas();
-            break;
-          case "setcolor":
-            state.stroke = resolveColor(args[0]);
-            break;
-          case "setfillstyle":
-            state.fill = resolveColor(args[1]);
-            break;
-          case "circle":
-            ctx.beginPath();
-            ctx.strokeStyle = state.stroke;
-            ctx.lineWidth = 1.5;
-            ctx.arc(Number(args[0]), Number(args[1]), Math.max(0, Number(args[2])), 0, Math.PI * 2);
-            ctx.stroke();
-            state.lastShape = { type: "circle", x: Number(args[0]), y: Number(args[1]), r: Number(args[2]) };
-            break;
-          case "rectangle":
-            ctx.beginPath();
-            ctx.strokeStyle = state.stroke;
-            ctx.lineWidth = 1.5;
-            const rw = Number(args[2]) - Number(args[0]);
-            const rh = Number(args[3]) - Number(args[1]);
-            ctx.strokeRect(Number(args[0]), Number(args[1]), rw, rh);
-            state.lastShape = { type: "rect", x: Number(args[0]), y: Number(args[1]), w: rw, h: rh };
-            break;
-          case "line":
-            ctx.beginPath();
-            ctx.strokeStyle = state.stroke;
-            ctx.lineWidth = 1.5;
-            ctx.moveTo(Number(args[0]), Number(args[1]));
-            ctx.lineTo(Number(args[2]), Number(args[3]));
-            ctx.stroke();
-            break;
-          case "ellipse":
-            ctx.beginPath();
-            ctx.strokeStyle = state.stroke;
-            ctx.lineWidth = 1.5;
-            ctx.ellipse(Number(args[0]), Number(args[1]), Number(args[4]), Number(args[5]), 0, 0, Math.PI * 2);
-            ctx.stroke();
-            break;
-          case "floodfill":
-            if (state.lastShape) {
-              ctx.fillStyle = state.fill;
-              if (state.lastShape.type === "circle") {
-                ctx.beginPath();
-                ctx.arc(state.lastShape.x, state.lastShape.y, Math.max(0, state.lastShape.r - 1), 0, Math.PI * 2);
-                ctx.fill();
-              } else if (state.lastShape.type === "rect") {
-                ctx.fillRect(state.lastShape.x + 1, state.lastShape.y + 1, state.lastShape.w - 2, state.lastShape.h - 2);
-              }
-            }
-            break;
-          case "outtextxy":
-            ctx.fillStyle = state.stroke;
-            ctx.font = "15px Consolas, monospace";
-            ctx.fillText(String(args[2]), Number(args[0]), Number(args[1]) + 12);
-            break;
-          case "delay":
-            await sleep(Math.max(1, Number(args[0]) || 16));
-            break;
-          case "getch":
-          case "closegraph":
-            break;
-        }
+    function evalExpr(expr, vars) {
+      let s = String(expr).trim();
+      if (!s) return 0;
+      s = s.replace(/\bmaxX\b/g, '639').replace(/\bmaxY\b/g, '479');
+      for (const [k, v] of Object.entries(vars)) {
+        s = s.replace(new RegExp(`\\b${k}\\b`, 'g'), String(v));
       }
-    }
-
-    async function executeCode() {
-      const token = ++runToken;
-      clearConsole();
-      clearCanvas();
-      statusText.textContent = "Running...";
-      log("Running graphics.h program...", "info");
-
-      const start = performance.now();
-      const lines = editor.value.split("\n");
-      const vars = {};
-      const state = { stroke: "#FFFFFF", fill: "#FFFFFF", lastShape: null };
-
       try {
-        await runBlock(lines, vars, state, token);
-        if (token === runToken) {
-          const ms = Math.round(performance.now() - start);
-          statusText.textContent = "Finished";
-          log(`Done in ${ms} ms.`, "ok");
+        // Safe numeric expression evaluation
+        if (/^[0-9+\-*/().\s%]+$/.test(s)) {
+          return Function(`"use strict"; return (${s});`)();
         }
-      } catch (err) {
-        statusText.textContent = "Error";
-        log("Error: " + err.message, "err");
+      } catch {}
+      return Number(s) || 0;
+    }
+
+    function executeStatement(stmt, state, vars, warnings) {
+      const m = stmt.match(/^([a-zA-Z_]\w*)\s*\((.*)\)$/);
+      if (!m) return;
+      const fn = m[1];
+      const args = splitArgs(m[2]);
+
+      const checkBounds = (x, y) => {
+        if (x < 0 || x > 639 || y < 0 || y > 479) {
+          warnings.offscreen = true;
+        }
+      };
+
+      switch (fn) {
+        case 'setbkcolor':
+          state.bkColor = resolveColor(args[0], '#000000');
+          break;
+        case 'cleardevice':
+          clearCanvas(state.bkColor);
+          break;
+        case 'setcolor':
+          state.fgColor = resolveColor(args[0], '#FFFFFF');
+          ctx.strokeStyle = state.fgColor;
+          break;
+        case 'setfillstyle':
+          state.fillColor = resolveColor(args[1] || args[0], '#FFFFFF');
+          ctx.fillStyle = state.fillColor;
+          break;
+        case 'putpixel': {
+          const x = evalExpr(args[0], vars);
+          const y = evalExpr(args[1], vars);
+          const c = resolveColor(args[2], state.fgColor);
+          checkBounds(x, y);
+          ctx.fillStyle = c;
+          ctx.fillRect(x, y, 1, 1);
+          break;
+        }
+        case 'line': {
+          const x1 = evalExpr(args[0], vars);
+          const y1 = evalExpr(args[1], vars);
+          const x2 = evalExpr(args[2], vars);
+          const y2 = evalExpr(args[3], vars);
+          checkBounds(x1, y1);
+          checkBounds(x2, y2);
+          ctx.strokeStyle = state.fgColor;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+          break;
+        }
+        case 'circle': {
+          const x = evalExpr(args[0], vars);
+          const y = evalExpr(args[1], vars);
+          const r = Math.max(0, evalExpr(args[2], vars));
+          checkBounds(x, y);
+          ctx.strokeStyle = state.fgColor;
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.stroke();
+          break;
+        }
+        case 'rectangle': {
+          const l = evalExpr(args[0], vars);
+          const t = evalExpr(args[1], vars);
+          const r = evalExpr(args[2], vars);
+          const b = evalExpr(args[3], vars);
+          ctx.strokeStyle = state.fgColor;
+          ctx.strokeRect(l, t, r - l, b - t);
+          break;
+        }
+        case 'bar': {
+          const l = evalExpr(args[0], vars);
+          const t = evalExpr(args[1], vars);
+          const r = evalExpr(args[2], vars);
+          const b = evalExpr(args[3], vars);
+          ctx.fillStyle = state.fillColor;
+          ctx.fillRect(l, t, r - l, b - t);
+          break;
+        }
+        case 'ellipse': {
+          const x = evalExpr(args[0], vars);
+          const y = evalExpr(args[1], vars);
+          const st = evalExpr(args[2], vars);
+          const en = evalExpr(args[3], vars);
+          const rx = Math.max(0, evalExpr(args[4], vars));
+          const ry = Math.max(0, evalExpr(args[5], vars));
+          ctx.strokeStyle = state.fgColor;
+          ctx.beginPath();
+          ctx.ellipse(x, y, rx, ry, 0, (-en * Math.PI) / 180, (-st * Math.PI) / 180);
+          ctx.stroke();
+          break;
+        }
+        case 'fillellipse': {
+          const x = evalExpr(args[0], vars);
+          const y = evalExpr(args[1], vars);
+          const rx = Math.max(0, evalExpr(args[2], vars));
+          const ry = Math.max(0, evalExpr(args[3], vars));
+          ctx.fillStyle = state.fillColor;
+          ctx.strokeStyle = state.fgColor;
+          ctx.beginPath();
+          ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          break;
+        }
+        case 'outtextxy': {
+          const x = evalExpr(args[0], vars);
+          const y = evalExpr(args[1], vars);
+          const text = cleanBgiString(args[2]);
+          ctx.fillStyle = state.fgColor;
+          ctx.font = 'bold 14px Consolas, monospace';
+          ctx.textBaseline = 'top';
+          ctx.fillText(text, x, y);
+          break;
+        }
       }
     }
 
-    document.getElementById("runBtn").addEventListener("click", executeCode);
-    document.getElementById("stopBtn").addEventListener("click", () => {
-      runToken++;
-      statusText.textContent = "Stopped";
-      log("Execution stopped.", "err");
+    function runCode() {
+      const start = performance.now();
+      isRunning = true;
+      consoleLog.innerHTML = '';
+      winStatus.textContent = 'Running...';
+      log('Running graphics.h program...', 'log-info');
+
+      const raw = editor.value;
+
+      // Remove comments
+      const cleaned = raw
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .replace(/\/\/.*$/gm, '');
+
+      // Warn if full C game features are detected
+      if (/\bstruct\b|\bkbhit\s*\(|\bsprintf\s*\(|\bdraw[A-Z]\w*\s*\(/.test(cleaned)) {
+        log(
+          'Note: Browser BGI Emulator supports basic graphics.h primitives & simple for-loops. ' +
+          'For full C/C++ games with structs, custom functions, or kbhit(), run them in the VS Code C/C++ Graphics Runner extension.',
+          'log-warn'
+        );
+      }
+      if (/\bDARKBLUE\b/.test(cleaned)) {
+        log('Hint: WinBGIm does not define DARKBLUE. Use BLUE or BLACK instead.', 'log-warn');
+      }
+
+      const state = { bkColor: '#000000', fgColor: '#FFFFFF', fillColor: '#FFFFFF' };
+      const vars = {};
+      const warnings = { offscreen: false };
+      clearCanvas(state.bkColor);
+
+      // Handle simple single-level for loops like: for (int r = 20; r <= 180; r += 20) { ... }
+      const forRegex = /for\s*\(\s*(?:int\s+)?([a-zA-Z_]\w*)\s*=\s*(-?\d+)\s*;\s*\1\s*(<=|<|>=|>)\s*(-?\d+)\s*;\s*\1\s*(\+=|-=|\+\+|--)\s*(-?\d*)\s*\)\s*\{([^}]*)\}/g;
+      let withoutLoops = cleaned.replace(forRegex, (_, v, init, op, lim, stepOp, stepVal, body) => {
+        const startVal = Number(init);
+        const endVal = Number(lim);
+        const step = stepOp === '++' ? 1 : stepOp === '--' ? -1 : stepOp === '-=' ? -Number(stepVal) : Number(stepVal);
+        let guard = 0;
+        for (
+          let val = startVal;
+          guard < 500 &&
+          ((op === '<=' && val <= endVal) ||
+            (op === '<' && val < endVal) ||
+            (op === '>=' && val >= endVal) ||
+            (op === '>' && val > endVal));
+          val += step, guard++
+        ) {
+          vars[v] = val;
+          body.split(';').map(s => s.trim()).filter(Boolean).forEach(s => executeStatement(s, state, vars, warnings));
+        }
+        delete vars[v];
+        return '';
+      });
+
+      // Execute remaining top-level graphics statements
+      const statements = withoutLoops.split(';');
+      for (const rawStmt of statements) {
+        if (!isRunning) break;
+        const stmt = rawStmt.trim();
+        if (!stmt) continue;
+        // Strip leading braces/keywords if any
+        const callMatch = stmt.match(/(setbkcolor|cleardevice|setcolor|setfillstyle|putpixel|line|circle|rectangle|bar|ellipse|fillellipse|outtextxy)\s*\(.*\)$/);
+        if (callMatch) {
+          executeStatement(callMatch[0], state, vars, warnings);
+        }
+      }
+
+      if (warnings.offscreen) {
+        log('Warning: Some drawing coordinates are outside the 640×480 window.', 'log-warn');
+      }
+
+      const elapsed = Math.round(performance.now() - start);
+      winStatus.textContent = 'Finished';
+      log(`Done in ${elapsed} ms.`, 'log-ok');
+      isRunning = false;
+    }
+
+    document.getElementById('runBtn').addEventListener('click', runCode);
+    document.getElementById('stopBtn').addEventListener('click', () => {
+      isRunning = false;
+      winStatus.textContent = 'Stopped';
+      log('Execution stopped.', 'log-warn');
     });
-    document.getElementById("clearBtn").addEventListener("click", () => {
-      runToken++;
-      clearCanvas();
-      clearConsole();
-      statusText.textContent = "Cleared";
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      clearCanvas('#000000');
+      consoleLog.innerHTML = '';
+      winStatus.textContent = 'Ready';
     });
-    document.getElementById("downloadPngBtn").addEventListener("click", () => {
-      const link = document.createElement("a");
-      link.download = "bgi-output.png";
-      link.href = canvas.toDataURL("image/png");
+    document.getElementById('saveBtn').addEventListener('click', () => {
+      const link = document.createElement('a');
+      link.download = 'graphics-output.png';
+      link.href = canvas.toDataURL('image/png');
       link.click();
     });
-    document.getElementById("downloadCodeBtn").addEventListener("click", () => {
-      const blob = new Blob([editor.value], { type: "text/plain" });
-      const link = document.createElement("a");
-      link.download = "main.c";
+    document.getElementById('downloadBtn').addEventListener('click', () => {
+      const blob = new Blob([editor.value], { type: 'text/plain;charset=utf-8' });
+      const link = document.createElement('a');
+      link.download = 'main.c';
       link.href = URL.createObjectURL(blob);
       link.click();
     });
+    examplesSelect.addEventListener('change', (e) => {
+      editor.value = EXAMPLES[e.target.value] || EXAMPLES.circle;
+      runCode();
+    });
 
-    // Load default example
+    // Load default example on startup
     editor.value = EXAMPLES.circle;
-    updateLineNumbers();
-    clearCanvas();
+    runCode();
   </script>
 </body>
 </html>
