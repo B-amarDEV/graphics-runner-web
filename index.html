@@ -62,7 +62,6 @@
     button.run-btn:hover { background: #2ea043; }
     button.stop-btn { background: #da3633; border-color: #f85149; }
     button.stop-btn:hover { background: #f85149; }
-
     main {
       flex: 1;
       display: grid;
@@ -134,9 +133,10 @@
       background: #000;
       max-width: 100%;
       height: auto;
+      outline: none;
     }
     .console-log {
-      height: 120px;
+      height: 115px;
       background: #0d1117;
       border-top: 1px solid #30363d;
       padding: 10px 14px;
@@ -156,13 +156,13 @@
   <header>
     <div class="brand">
       <span>C/C++ Graphics Runner Web</span>
-      <span class="version-badge">v2.1.0</span>
+      <span class="version-badge">v2.1.0 Transpiler</span>
     </div>
     <div class="toolbar">
       <select id="examples" aria-label="Choose example">
+        <option value="car">Example: Moving Car</option>
         <option value="circle">Example: Basic Circle</option>
         <option value="dda">Example: DDA Line</option>
-        <option value="house">Example: Scenery &amp; House</option>
         <option value="concentric">Example: Concentric Circles</option>
       </select>
       <button class="run-btn" id="runBtn">▶ Run</button>
@@ -177,7 +177,7 @@
     <section class="pane">
       <div class="pane-header">
         <span>main.c (graphics.h)</span>
-        <span>Browser BGI Emulator</span>
+        <span>Supports functions, loops, kbhit(), getch()</span>
       </div>
       <textarea id="editor" spellcheck="false"></textarea>
     </section>
@@ -185,7 +185,7 @@
     <section class="pane" style="border-right: none;">
       <div class="pane-header">
         <span>Output Window</span>
-        <span>640 × 480</span>
+        <span>640 × 480 (Click canvas for keyboard)</span>
       </div>
       <div class="output-area">
         <div class="bgi-window">
@@ -193,7 +193,7 @@
             <span>Windows BGI</span>
             <span id="winStatus">Ready</span>
           </div>
-          <canvas id="bgiCanvas" width="640" height="480"></canvas>
+          <canvas id="bgiCanvas" width="640" height="480" tabindex="0"></canvas>
         </div>
       </div>
       <div class="console-log" id="consoleLog"></div>
@@ -202,11 +202,45 @@
 
   <script>
     const EXAMPLES = {
+      car: `#include <graphics.h>
+#include <conio.h>
+
+int main() {
+    int gd = DETECT, gm;
+    initgraph(&gd, &gm, (char*)"");
+
+    for (int i = 0; i <= 400; i += 5) {
+        cleardevice();
+
+        // Road
+        setcolor(WHITE);
+        line(0, 300, 640, 300);
+
+        // Car body
+        setcolor(RED);
+        rectangle(50 + i, 240, 180 + i, 275);
+        rectangle(80 + i, 210, 150 + i, 240);
+
+        // Wheels
+        setcolor(YELLOW);
+        circle(80 + i, 280, 18);
+        circle(150 + i, 280, 18);
+
+        setcolor(LIGHTGREEN);
+        outtextxy(190, 20, (char*)"Moving Car Animation");
+
+        delay(25);
+    }
+
+    getch();
+    closegraph();
+    return 0;
+}`,
       circle: `#include <graphics.h>
 
 int main() {
     int gd = DETECT, gm;
-    initgraph(&gd, &gm, "");
+    initgraph(&gd, &gm, (char*)"");
 
     setbkcolor(BLACK);
     cleardevice();
@@ -230,59 +264,28 @@ int main() {
 
 int main() {
     int gd = DETECT, gm;
-    initgraph(&gd, &gm, "");
+    float x1 = 100, y1 = 100;
+    float x2 = 500, y2 = 320;
+    float dx, dy, xinc, yinc, x, y;
+    int steps, i;
 
-    setbkcolor(BLACK);
-    cleardevice();
+    initgraph(&gd, &gm, (char*)"");
+    dx = x2 - x1;
+    dy = y2 - y1;
+    steps = (fabs(dx) > fabs(dy)) ? fabs(dx) : fabs(dy);
+    xinc = dx / steps;
+    yinc = dy / steps;
+    x = x1;
+    y = y1;
 
-    setcolor(WHITE);
-    outtextxy(20, 20, (char*)"DDA Line Drawing (100,100) to (500,350)");
-
-    setcolor(GREEN);
-    line(100, 100, 500, 350);
-
-    setcolor(RED);
-    circle(100, 100, 4);
-    circle(500, 350, 4);
-
-    getch();
-    closegraph();
-    return 0;
-}`,
-      house: `#include <graphics.h>
-
-int main() {
-    int gd = DETECT, gm;
-    initgraph(&gd, &gm, "");
-
-    setbkcolor(BLUE);
-    cleardevice();
-
-    setcolor(YELLOW);
-    setfillstyle(SOLID_FILL, YELLOW);
-    fillellipse(540, 70, 30, 30);
+    for (i = 0; i <= steps; i++) {
+        putpixel(round(x), round(y), GREEN);
+        x += xinc;
+        y += yinc;
+    }
 
     setcolor(WHITE);
-    setfillstyle(SOLID_FILL, LIGHTGRAY);
-    bar(200, 240, 440, 400);
-    rectangle(200, 240, 440, 400);
-
-    setcolor(RED);
-    line(180, 240, 320, 140);
-    line(320, 140, 460, 240);
-    line(180, 240, 460, 240);
-
-    setcolor(BROWN);
-    setfillstyle(SOLID_FILL, BROWN);
-    bar(290, 310, 350, 400);
-
-    setcolor(GREEN);
-    setfillstyle(SOLID_FILL, GREEN);
-    bar(0, 400, 640, 480);
-
-    setcolor(WHITE);
-    outtextxy(180, 20, (char*)"Simple Scenery in graphics.h");
-
+    outtextxy(20, 20, (char*)"DDA Line Drawing Algorithm");
     getch();
     closegraph();
     return 0;
@@ -291,7 +294,7 @@ int main() {
 
 int main() {
     int gd = DETECT, gm;
-    initgraph(&gd, &gm, "");
+    initgraph(&gd, &gm, (char*)"");
 
     setbkcolor(BLACK);
     cleardevice();
@@ -303,30 +306,10 @@ int main() {
 
     setcolor(YELLOW);
     outtextxy(210, 20, (char*)"Concentric Circles Demo");
-
     getch();
     closegraph();
     return 0;
 }`
-    };
-
-    const BGI_COLORS = {
-      BLACK: '#000000', 0: '#000000',
-      BLUE: '#0000AA', 1: '#0000AA',
-      GREEN: '#00AA00', 2: '#00AA00',
-      CYAN: '#00AAAA', 3: '#00AAAA',
-      RED: '#AA0000', 4: '#AA0000',
-      MAGENTA: '#AA00AA', 5: '#AA00AA',
-      BROWN: '#AA5500', 6: '#AA5500',
-      LIGHTGRAY: '#AAAAAA', 7: '#AAAAAA',
-      DARKGRAY: '#555555', 8: '#555555',
-      LIGHTBLUE: '#5555FF', 9: '#5555FF',
-      LIGHTGREEN: '#55FF55', 10: '#55FF55',
-      LIGHTCYAN: '#55FFFF', 11: '#55FFFF',
-      LIGHTRED: '#FF5555', 12: '#FF5555',
-      LIGHTMAGENTA: '#FF55FF', 13: '#FF55FF',
-      YELLOW: '#FFFF55', 14: '#FFFF55',
-      WHITE: '#FFFFFF', 15: '#FFFFFF'
     };
 
     const editor = document.getElementById('editor');
@@ -336,311 +319,290 @@ int main() {
     const consoleLog = document.getElementById('consoleLog');
     const examplesSelect = document.getElementById('examples');
 
-    let isRunning = false;
+    let runToken = 0;
+    let keyQueue = [];
 
     function log(msg, cls = 'log-info') {
-      const span = document.createElement('div');
-      span.className = cls;
-      span.textContent = msg;
-      consoleLog.appendChild(span);
+      const div = document.createElement('div');
+      div.className = cls;
+      div.textContent = msg;
+      consoleLog.appendChild(div);
       consoleLog.scrollTop = consoleLog.scrollHeight;
     }
 
-    function clearCanvas(bg = '#000000') {
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-    }
-
-    function resolveColor(token, fallback = '#FFFFFF') {
-      if (token == null) return fallback;
-      const clean = String(token).trim().replace(/^\(\s*int\s*\)\s*/i, '');
-      if (BGI_COLORS[clean]) return BGI_COLORS[clean];
-      if (!isNaN(Number(clean)) && BGI_COLORS[Number(clean)]) {
-        return BGI_COLORS[Number(clean)];
+    window.addEventListener('keydown', (e) => {
+      if (document.activeElement === editor) return;
+      if (e.key === ' ') {
+        e.preventDefault();
+        keyQueue.push(32);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        keyQueue.push(224, 72);
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        keyQueue.push(224, 80);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        keyQueue.push(224, 75);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        keyQueue.push(224, 77);
+      } else if (e.key === 'Escape') {
+        keyQueue.push(27);
+      } else if (e.key === 'Enter') {
+        keyQueue.push(13);
+      } else if (e.key.length === 1) {
+        keyQueue.push(e.key.charCodeAt(0));
       }
-      return fallback;
-    }
+    });
 
-    // Strips optional (char*) or (const char*) cast and surrounding quotes
-    function cleanBgiString(raw) {
-      return String(raw || '')
-        .trim()
-        .replace(/^\(\s*(?:const\s+)?char\s*\*\s*\)\s*/i, '')
-        .replace(/^["']|["']$/g, '');
-    }
+    function createBgiRuntime(myToken) {
+      const PALETTE = [
+        '#000000', '#0000AA', '#00AA00', '#00AAAA',
+        '#AA0000', '#AA00AA', '#AA5500', '#AAAAAA',
+        '#555555', '#5555FF', '#55FF55', '#55FFFF',
+        '#FF5555', '#FF55FF', '#FFFF55', '#FFFFFF'
+      ];
+      let fg = 15, bk = 0, fill = 15;
+      const col = (c) => PALETTE[(Number(c) & 15)] || '#FFFFFF';
+      const checkAbort = () => { if (myToken !== runToken) throw new Error('__ABORT__'); };
 
-    function splitArgs(argStr) {
-      const args = [];
-      let current = '';
-      let inQuote = false;
-      let quoteChar = '';
-      let depth = 0;
+      return {
+        DETECT: 0, SOLID_FILL: 1,
+        BLACK: 0, BLUE: 1, GREEN: 2, CYAN: 3, RED: 4, MAGENTA: 5,
+        BROWN: 6, LIGHTGRAY: 7, DARKGRAY: 8, LIGHTBLUE: 9,
+        LIGHTGREEN: 10, LIGHTCYAN: 11, LIGHTRED: 12, LIGHTMAGENTA: 13,
+        YELLOW: 14, WHITE: 15,
+        NULL: 0,
 
-      for (let i = 0; i < argStr.length; i++) {
-        const ch = argStr[i];
-        if ((ch === '"' || ch === "'") && argStr[i - 1] !== '\\') {
-          if (!inQuote) { inQuote = true; quoteChar = ch; }
-          else if (ch === quoteChar) { inQuote = false; }
-          current += ch;
-        } else if (!inQuote && ch === '(') {
-          depth++;
-          current += ch;
-        } else if (!inQuote && ch === ')') {
-          depth--;
-          current += ch;
-        } else if (!inQuote && depth === 0 && ch === ',') {
-          args.push(current.trim());
-          current = '';
-        } else {
-          current += ch;
-        }
-      }
-      if (current.trim()) args.push(current.trim());
-      return args;
-    }
-
-    function evalExpr(expr, vars) {
-      let s = String(expr).trim();
-      if (!s) return 0;
-      s = s.replace(/\bmaxX\b/g, '639').replace(/\bmaxY\b/g, '479');
-      for (const [k, v] of Object.entries(vars)) {
-        s = s.replace(new RegExp(`\\b${k}\\b`, 'g'), String(v));
-      }
-      try {
-        // Safe numeric expression evaluation
-        if (/^[0-9+\-*/().\s%]+$/.test(s)) {
-          return Function(`"use strict"; return (${s});`)();
-        }
-      } catch {}
-      return Number(s) || 0;
-    }
-
-    function executeStatement(stmt, state, vars, warnings) {
-      const m = stmt.match(/^([a-zA-Z_]\w*)\s*\((.*)\)$/);
-      if (!m) return;
-      const fn = m[1];
-      const args = splitArgs(m[2]);
-
-      const checkBounds = (x, y) => {
-        if (x < 0 || x > 639 || y < 0 || y > 479) {
-          warnings.offscreen = true;
-        }
-      };
-
-      switch (fn) {
-        case 'setbkcolor':
-          state.bkColor = resolveColor(args[0], '#000000');
-          break;
-        case 'cleardevice':
-          clearCanvas(state.bkColor);
-          break;
-        case 'setcolor':
-          state.fgColor = resolveColor(args[0], '#FFFFFF');
-          ctx.strokeStyle = state.fgColor;
-          break;
-        case 'setfillstyle':
-          state.fillColor = resolveColor(args[1] || args[0], '#FFFFFF');
-          ctx.fillStyle = state.fillColor;
-          break;
-        case 'putpixel': {
-          const x = evalExpr(args[0], vars);
-          const y = evalExpr(args[1], vars);
-          const c = resolveColor(args[2], state.fgColor);
-          checkBounds(x, y);
-          ctx.fillStyle = c;
-          ctx.fillRect(x, y, 1, 1);
-          break;
-        }
-        case 'line': {
-          const x1 = evalExpr(args[0], vars);
-          const y1 = evalExpr(args[1], vars);
-          const x2 = evalExpr(args[2], vars);
-          const y2 = evalExpr(args[3], vars);
-          checkBounds(x1, y1);
-          checkBounds(x2, y2);
-          ctx.strokeStyle = state.fgColor;
-          ctx.beginPath();
-          ctx.moveTo(x1, y1);
-          ctx.lineTo(x2, y2);
-          ctx.stroke();
-          break;
-        }
-        case 'circle': {
-          const x = evalExpr(args[0], vars);
-          const y = evalExpr(args[1], vars);
-          const r = Math.max(0, evalExpr(args[2], vars));
-          checkBounds(x, y);
-          ctx.strokeStyle = state.fgColor;
-          ctx.beginPath();
-          ctx.arc(x, y, r, 0, Math.PI * 2);
-          ctx.stroke();
-          break;
-        }
-        case 'rectangle': {
-          const l = evalExpr(args[0], vars);
-          const t = evalExpr(args[1], vars);
-          const r = evalExpr(args[2], vars);
-          const b = evalExpr(args[3], vars);
-          ctx.strokeStyle = state.fgColor;
+        initgraph() { checkAbort(); bk = 0; fg = 15; fill = 15; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 640, 480); },
+        closegraph() { checkAbort(); },
+        getmaxx() { return 639; },
+        getmaxy() { return 479; },
+        setbkcolor(c) { bk = c; },
+        setcolor(c) { fg = c; },
+        setfillstyle(p, c) { fill = c; },
+        cleardevice() { checkAbort(); ctx.fillStyle = col(bk); ctx.fillRect(0, 0, 640, 480); },
+        putpixel(x, y, c) { ctx.fillStyle = col(c ?? fg); ctx.fillRect(Math.round(x), Math.round(y), 1, 1); },
+        line(x1, y1, x2, y2) {
+          ctx.strokeStyle = col(fg);
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        },
+        circle(x, y, r) {
+          ctx.strokeStyle = col(fg);
+          ctx.beginPath(); ctx.arc(x, y, Math.max(0, r), 0, Math.PI * 2); ctx.stroke();
+        },
+        rectangle(l, t, r, b) {
+          ctx.strokeStyle = col(fg);
           ctx.strokeRect(l, t, r - l, b - t);
-          break;
-        }
-        case 'bar': {
-          const l = evalExpr(args[0], vars);
-          const t = evalExpr(args[1], vars);
-          const r = evalExpr(args[2], vars);
-          const b = evalExpr(args[3], vars);
-          ctx.fillStyle = state.fillColor;
+        },
+        bar(l, t, r, b) {
+          ctx.fillStyle = col(fill);
           ctx.fillRect(l, t, r - l, b - t);
-          break;
-        }
-        case 'ellipse': {
-          const x = evalExpr(args[0], vars);
-          const y = evalExpr(args[1], vars);
-          const st = evalExpr(args[2], vars);
-          const en = evalExpr(args[3], vars);
-          const rx = Math.max(0, evalExpr(args[4], vars));
-          const ry = Math.max(0, evalExpr(args[5], vars));
-          ctx.strokeStyle = state.fgColor;
+        },
+        ellipse(x, y, st, en, rx, ry) {
+          ctx.strokeStyle = col(fg);
           ctx.beginPath();
-          ctx.ellipse(x, y, rx, ry, 0, (-en * Math.PI) / 180, (-st * Math.PI) / 180);
+          ctx.ellipse(x, y, Math.max(0, rx), Math.max(0, ry), 0, (-en * Math.PI) / 180, (-st * Math.PI) / 180);
           ctx.stroke();
-          break;
-        }
-        case 'fillellipse': {
-          const x = evalExpr(args[0], vars);
-          const y = evalExpr(args[1], vars);
-          const rx = Math.max(0, evalExpr(args[2], vars));
-          const ry = Math.max(0, evalExpr(args[3], vars));
-          ctx.fillStyle = state.fillColor;
-          ctx.strokeStyle = state.fgColor;
+        },
+        fillellipse(x, y, rx, ry) {
+          ctx.fillStyle = col(fill); ctx.strokeStyle = col(fg);
           ctx.beginPath();
-          ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-          break;
-        }
-        case 'outtextxy': {
-          const x = evalExpr(args[0], vars);
-          const y = evalExpr(args[1], vars);
-          const text = cleanBgiString(args[2]);
-          ctx.fillStyle = state.fgColor;
+          ctx.ellipse(x, y, Math.max(0, rx), Math.max(0, ry), 0, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+        },
+        fillpoly(n, pts) {
+          if (!pts || pts.length < 2) return;
+          ctx.fillStyle = col(fill); ctx.strokeStyle = col(fg);
+          ctx.beginPath();
+          ctx.moveTo(pts[0], pts[1]);
+          for (let i = 1; i < n && i * 2 + 1 < pts.length; i++) {
+            ctx.lineTo(pts[i * 2], pts[i * 2 + 1]);
+          }
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+        },
+        outtextxy(x, y, text) {
+          ctx.fillStyle = col(fg);
           ctx.font = 'bold 14px Consolas, monospace';
           ctx.textBaseline = 'top';
-          ctx.fillText(text, x, y);
-          break;
-        }
-      }
+          const str = Array.isArray(text) ? (text[0] ?? '') : String(text ?? '');
+          ctx.fillText(str, x, y);
+        },
+        async delay(ms) {
+          checkAbort();
+          await new Promise(r => setTimeout(r, Math.max(1, ms || 1)));
+          checkAbort();
+        },
+        kbhit() { checkAbort(); return keyQueue.length > 0 ? 1 : 0; },
+        async getch() {
+          checkAbort();
+          while (keyQueue.length === 0) {
+            await new Promise(r => setTimeout(r, 16));
+            checkAbort();
+          }
+          return keyQueue.shift();
+        },
+        sprintf(buf, fmt, ...args) {
+          let i = 0;
+          const out = String(fmt).replace(/%0?(\d*)d/g, (_, w) => {
+            const v = Math.floor(Number(args[i++] ?? 0));
+            return w ? String(v).padStart(Number(w), '0') : String(v);
+          });
+          if (Array.isArray(buf)) buf[0] = out;
+          return out;
+        },
+        printf() {},
+        srand() {},
+        time() { return Math.floor(Date.now() / 1000); },
+        rand() { return Math.floor(Math.random() * 32767); },
+        abs: Math.abs, fabs: Math.abs, round: Math.round,
+        sin: Math.sin, cos: Math.cos, sqrt: Math.sqrt, pow: Math.pow,
+        __makeArray(n) { return Array.from({ length: n }, () => ({})); }
+      };
     }
 
-    function runCode() {
-      const start = performance.now();
-      isRunning = true;
-      consoleLog.innerHTML = '';
-      winStatus.textContent = 'Running...';
-      log('Running graphics.h program...', 'log-info');
+    function transpileCToJS(src) {
+      let code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
 
-      const raw = editor.value;
-
-      // Remove comments
-      const cleaned = raw
-        .replace(/\/\*[\s\S]*?\*\//g, '')
-        .replace(/\/\/.*$/gm, '');
-
-      // Warn if full C game features are detected
-      if (/\bstruct\b|\bkbhit\s*\(|\bsprintf\s*\(|\bdraw[A-Z]\w*\s*\(/.test(cleaned)) {
-        log(
-          'Note: Browser BGI Emulator supports basic graphics.h primitives & simple for-loops. ' +
-          'For full C/C++ games with structs, custom functions, or kbhit(), run them in the VS Code C/C++ Graphics Runner extension.',
-          'log-warn'
-        );
-      }
-      if (/\bDARKBLUE\b/.test(cleaned)) {
-        log('Hint: WinBGIm does not define DARKBLUE. Use BLUE or BLACK instead.', 'log-warn');
-      }
-
-      const state = { bkColor: '#000000', fgColor: '#FFFFFF', fillColor: '#FFFFFF' };
-      const vars = {};
-      const warnings = { offscreen: false };
-      clearCanvas(state.bkColor);
-
-      // Handle simple single-level for loops like: for (int r = 20; r <= 180; r += 20) { ... }
-      const forRegex = /for\s*\(\s*(?:int\s+)?([a-zA-Z_]\w*)\s*=\s*(-?\d+)\s*;\s*\1\s*(<=|<|>=|>)\s*(-?\d+)\s*;\s*\1\s*(\+=|-=|\+\+|--)\s*(-?\d*)\s*\)\s*\{([^}]*)\}/g;
-      let withoutLoops = cleaned.replace(forRegex, (_, v, init, op, lim, stepOp, stepVal, body) => {
-        const startVal = Number(init);
-        const endVal = Number(lim);
-        const step = stepOp === '++' ? 1 : stepOp === '--' ? -1 : stepOp === '-=' ? -Number(stepVal) : Number(stepVal);
-        let guard = 0;
-        for (
-          let val = startVal;
-          guard < 500 &&
-          ((op === '<=' && val <= endVal) ||
-            (op === '<' && val < endVal) ||
-            (op === '>=' && val >= endVal) ||
-            (op === '>' && val > endVal));
-          val += step, guard++
-        ) {
-          vars[v] = val;
-          body.split(';').map(s => s.trim()).filter(Boolean).forEach(s => executeStatement(s, state, vars, warnings));
-        }
-        delete vars[v];
+      // Collect #define constants
+      const defines = [];
+      code = code.replace(/^\s*#\s*define\s+([A-Za-z_]\w*)\s+(.+)$/gm, (_, name, val) => {
+        defines.push(`const ${name} = ${val.trim().replace(/(\d+\.\d+)f\b/g, '$1')};`);
         return '';
       });
 
-      // Execute remaining top-level graphics statements
-      const statements = withoutLoops.split(';');
-      for (const rawStmt of statements) {
-        if (!isRunning) break;
-        const stmt = rawStmt.trim();
-        if (!stmt) continue;
-        // Strip leading braces/keywords if any
-        const callMatch = stmt.match(/(setbkcolor|cleardevice|setcolor|setfillstyle|putpixel|line|circle|rectangle|bar|ellipse|fillellipse|outtextxy)\s*\(.*\)$/);
-        if (callMatch) {
-          executeStatement(callMatch[0], state, vars, warnings);
+      // Remove remaining preprocessor directives & typedef structs
+      code = code.replace(/^\s*#.*$/gm, '');
+      code = code.replace(/typedef\s+struct\s*\{[\s\S]*?\}\s*[A-Za-z_]\w*\s*;/g, '');
+
+      // Clean C number suffixes & casts like (char*), (int), (float), (unsigned)
+      code = code.replace(/(\d+\.\d+)f\b/g, '$1');
+      code = code.replace(/\(\s*(?:const\s+)?(?:char\s*\*|int|float|double|unsigned|long)\s*\)/g, '');
+      code = code.replace(/->/g, '.');
+
+      // Remove & from address-of in calls like initgraph(&gd, &gm, "") or drawObstacle(&obs[i], ...)
+      code = code.replace(/([,(]\s*)&([A-Za-z_]\w*)/g, '$1$2');
+
+      // Rewrite char hud[120]; -> let hud = [];
+      code = code.replace(/\bchar\s+([A-Za-z_]\w*)\s*\[\s*\d+\s*\]\s*;/g, 'let $1 = [""];');
+
+      // Rewrite typed arrays with initializer: int tail[8] = { ... };
+      code = code.replace(/\b(?:int|float|double)\s+([A-Za-z_]\w*)\s*\[\s*[^\]]*\s*\]\s*=\s*\{([^}]*)\}\s*;/g, 'let $1 = [$2];');
+
+      // Rewrite struct arrays with initializer: Cloud clouds[NUM_CLOUDS] = { {1,2,3}, ... };
+      code = code.replace(/\b[A-Z][A-Za-z_0-9]*\s+([A-Za-z_]\w*)\s*\[\s*[^\]]*\s*\]\s*=\s*\{([\s\S]*?)\}\s*;/g, (_, name, body) => {
+        const arr = body.replace(/\{([^}]+)\}/g, '[$1]');
+        return `let ${name} = [${arr}];`;
+      });
+
+      // Rewrite uninitialized struct arrays: Obstacle obs[MAX_OBS];
+      code = code.replace(/\b[A-Z][A-Za-z_0-9]*\s+([A-Za-z_]\w*)\s*\[\s*([^\]]+)\s*\]\s*;/g, 'let $1 = __makeArray($2);');
+
+      // Rewrite uninitialized int/float arrays: int a[10], b[10];
+      code = code.replace(/\b(?:int|float|double)\s+([A-Za-z_]\w*)\s*\[\s*([^\]]+)\s*\]\s*,\s*([A-Za-z_]\w*)\s*\[\s*([^\]]+)\s*\]\s*;/g, 'let $1 = [], $3 = [];');
+      code = code.replace(/\b(?:int|float|double)\s+([A-Za-z_]\w*)\s*\[\s*([^\]]+)\s*\]\s*;/g, 'let $1 = [];');
+
+      // Rewrite function declarations: void foo(int a, Obstacle *o) { -> async function foo(a, o) {
+      code = code.replace(/\b(?:void|int|float|double)\s+([A-Za-z_]\w*)\s*\(([^)]*)\)\s*\{/g, (_, fnName, params) => {
+        const cleanParams = params
+          .split(',')
+          .map(p => p.trim())
+          .filter(Boolean)
+          .map(p => p.replace(/.*\s+\**([A-Za-z_]\w*)$/, '$1'))
+          .join(', ');
+        return `async function ${fnName}(${cleanParams}) {`;
+      });
+
+      // Rewrite variable declarations: int / float / double
+      code = code.replace(/\b(?:int|float|double)\s+(?=[A-Za-z_])/g, 'let ');
+
+      // Convert character literals like ' ' or 'w' to char codes for getch() comparisons
+      code = code.replace(/'\\?.'(?=\s*(?:==|!=|\)|,|;))/g, (ch) => {
+        const inner = ch.slice(1, -1);
+        return String(inner.charCodeAt(inner.length - 1));
+      });
+
+      // Add await to async calls (delay, getch, and user-defined functions)
+      const userFns = [...code.matchAll(/async function\s+([A-Za-z_]\w*)\s*\(/g)].map(m => m[1]);
+      for (const fn of ['delay', 'getch', ...userFns]) {
+        if (fn === 'main') continue;
+        code = code.replace(new RegExp(`(?<!async function\\s)(?<!await\\s)\\b${fn}\\s*\\(`, 'g'), `await ${fn}(`);
+      }
+
+      // Normalize Cloud tuple {x, y, speed} style indexing in drawCloud if needed
+      return `${defines.join('\n')}\n${code}\nawait main();`;
+    }
+
+    async function runCode() {
+      runToken++;
+      const myToken = runToken;
+      keyQueue = [];
+      consoleLog.innerHTML = '';
+      winStatus.textContent = 'Running...';
+      canvas.focus();
+
+      const start = performance.now();
+      log('Transpiling & running graphics.h program...', 'log-info');
+
+      try {
+        const js = transpileCToJS(editor.value);
+        const rt = createBgiRuntime(myToken);
+        const runner = new Function('rt', `
+          return (async () => {
+            with (rt) {
+              ${js}
+            }
+          })();
+        `);
+        await runner(rt);
+        if (myToken === runToken) {
+          winStatus.textContent = 'Finished';
+          log(`Done in ${Math.round(performance.now() - start)} ms.`, 'log-ok');
+        }
+      } catch (err) {
+        if (err && err.message === '__ABORT__') {
+          winStatus.textContent = 'Stopped';
+          log('Execution stopped.', 'log-warn');
+        } else {
+          winStatus.textContent = 'Error';
+          log(`Runtime/Transpile Note: ${err.message}`, 'log-err');
+          log('Tip: For complex C structs/pointers, run this file in the VS Code C/C++ Graphics Runner extension.', 'log-warn');
         }
       }
-
-      if (warnings.offscreen) {
-        log('Warning: Some drawing coordinates are outside the 640×480 window.', 'log-warn');
-      }
-
-      const elapsed = Math.round(performance.now() - start);
-      winStatus.textContent = 'Finished';
-      log(`Done in ${elapsed} ms.`, 'log-ok');
-      isRunning = false;
     }
 
     document.getElementById('runBtn').addEventListener('click', runCode);
     document.getElementById('stopBtn').addEventListener('click', () => {
-      isRunning = false;
+      runToken++;
       winStatus.textContent = 'Stopped';
-      log('Execution stopped.', 'log-warn');
     });
     document.getElementById('clearBtn').addEventListener('click', () => {
-      clearCanvas('#000000');
+      runToken++;
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, 640, 480);
       consoleLog.innerHTML = '';
       winStatus.textContent = 'Ready';
     });
     document.getElementById('saveBtn').addEventListener('click', () => {
-      const link = document.createElement('a');
-      link.download = 'graphics-output.png';
-      link.href = canvas.toDataURL('image/png');
-      link.click();
+      const a = document.createElement('a');
+      a.download = 'graphics-output.png';
+      a.href = canvas.toDataURL('image/png');
+      a.click();
     });
     document.getElementById('downloadBtn').addEventListener('click', () => {
       const blob = new Blob([editor.value], { type: 'text/plain;charset=utf-8' });
-      const link = document.createElement('a');
-      link.download = 'main.c';
-      link.href = URL.createObjectURL(blob);
-      link.click();
+      const a = document.createElement('a');
+      a.download = 'main.c';
+      a.href = URL.createObjectURL(blob);
+      a.click();
     });
     examplesSelect.addEventListener('change', (e) => {
-      editor.value = EXAMPLES[e.target.value] || EXAMPLES.circle;
+      editor.value = EXAMPLES[e.target.value] || EXAMPLES.car;
       runCode();
     });
 
-    // Load default example on startup
-    editor.value = EXAMPLES.circle;
+    editor.value = EXAMPLES.car;
     runCode();
   </script>
 </body>
